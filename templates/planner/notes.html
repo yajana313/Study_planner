@@ -1,0 +1,47 @@
+{% extends 'planner/base.html' %}
+{% block title %}Notes{% endblock %}
+{% block page_title %}Notes{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'note_create' %}" class="btn btn-primary btn-sm">+ New Note</a>
+{% endblock %}
+{% block content %}
+<form method="get" style="margin-bottom:20px;">
+  <div class="search-bar" style="max-width:320px;">
+    <span>🔍</span>
+    <input type="text" name="search" value="{{ search }}" placeholder="Search notes, tags...">
+    <button type="submit" style="background:none;border:none;cursor:pointer;color:var(--accent);font-size:0.8rem;">Search</button>
+  </div>
+</form>
+{% if notes %}
+<div class="notes-grid">
+  {% for note in notes %}
+  <div class="note-card {% if note.pinned %}pinned{% endif %}">
+    {% if note.pinned %}<div style="position:absolute;top:12px;right:12px;font-size:0.9rem;">📌</div>{% endif %}
+    <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:8px;">
+      {% if note.subject %}{{ note.subject.icon }} {{ note.subject.name }} · {% endif %}{{ note.updated_at|date:"M d, Y" }}
+    </div>
+    <div class="note-title">{{ note.title }}</div>
+    <div class="note-content">{{ note.content }}</div>
+    {% if note.tags %}
+    <div class="note-tags">
+      {% for tag in note.tags.split %}
+      <span class="tag">#{{ tag }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="flex gap-2" style="margin-top:14px;">
+      <a href="{% url 'note_edit' note.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+      <a href="{% url 'note_delete' note.pk %}" class="btn btn-danger btn-sm">Delete</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><div class="empty-state">
+  <div class="icon">📝</div>
+  <h3>No notes found</h3>
+  <p>{% if search %}No results for "{{ search }}"{% else %}Start taking notes{% endif %}</p>
+  {% if not search %}<a href="{% url 'note_create' %}" class="btn btn-primary" style="margin-top:16px;">+ Create Note</a>{% endif %}
+</div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'planner/base.html' %}
+{% block title %}Study Sessions{% endblock %}
+{% block page_title %}Study Sessions{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'session_create' %}" class="btn btn-primary btn-sm">+ Schedule Session</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+  {% if sessions %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Title</th><th>Subject</th><th>Date</th><th>Time</th><th>Duration</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for session in sessions %}
+        <tr>
+          <td><div style="font-weight:600;">{{ session.title }}</div>{% if session.notes %}<div style="font-size:0.75rem;color:var(--text-muted);">{{ session.notes|truncatechars:40 }}</div>{% endif %}</td>
+          <td>{% if session.subject %}<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:{{ session.subject.color }};display:inline-block;"></span>{{ session.subject.name }}</span>{% else %}—{% endif %}</td>
+          <td>{{ session.date }}</td>
+          <td style="font-size:0.85rem;">{{ session.start_time|time:"g:i A" }} – {{ session.end_time|time:"g:i A" }}</td>
+          <td><span style="font-weight:600;">{{ session.duration_hours }}h</span></td>
+          <td>
+            {% if session.completed %}<span class="badge badge-completed">Done</span>
+            {% else %}<span class="badge badge-pending">Upcoming</span>{% endif %}
+          </td>
+          <td>
+            <div class="flex gap-2">
+              <a href="{% url 'session_complete' session.pk %}" class="btn btn-success btn-sm">{% if session.completed %}Undo{% else %}Done{% endif %}</a>
+              <a href="{% url 'session_delete' session.pk %}" class="btn btn-danger btn-sm">Del</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">⏱️</div>
+    <h3>No sessions scheduled</h3>
+    <p>Schedule your first study session</p>
+    <a href="{% url 'session_create' %}" class="btn btn-primary" style="margin-top:16px;">+ Schedule Session</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

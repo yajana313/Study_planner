@@ -1,0 +1,157 @@
+{% extends 'planner/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'task_create' %}" class="btn btn-primary btn-sm">+ New Task</a>
+{% endblock %}
+{% block content %}
+<div style="margin-bottom:8px;">
+  <p style="color:var(--text-muted);font-size:0.875rem;">Welcome back, <strong style="color:var(--text);">{{ user.first_name|default:user.username }}</strong> 👋</p>
+</div>
+
+<!-- Stats -->
+<div class="stat-grid">
+  <div class="stat-card" style="--gradient: linear-gradient(90deg, #7c6dfa, #f059da);">
+    <div class="stat-icon" style="background:rgba(124,109,250,0.15);">✅</div>
+    <div class="stat-value">{{ tasks_pending }}</div>
+    <div class="stat-label">Pending Tasks</div>
+  </div>
+  <div class="stat-card" style="--gradient: linear-gradient(90deg, #38e8c6, #38bdf8);">
+    <div class="stat-icon" style="background:rgba(56,232,198,0.15);">⚡</div>
+    <div class="stat-value">{{ tasks_in_progress }}</div>
+    <div class="stat-label">In Progress</div>
+  </div>
+  <div class="stat-card" style="--gradient: linear-gradient(90deg, #10b981, #38e8c6);">
+    <div class="stat-icon" style="background:rgba(16,185,129,0.15);">🎉</div>
+    <div class="stat-value">{{ tasks_completed }}</div>
+    <div class="stat-label">Completed</div>
+  </div>
+  <div class="stat-card" style="--gradient: linear-gradient(90deg, #fbbf24, #f059da);">
+    <div class="stat-icon" style="background:rgba(251,191,36,0.15);">⏰</div>
+    <div class="stat-value">{{ total_hours_week }}h</div>
+    <div class="stat-label">This Week</div>
+  </div>
+</div>
+
+<!-- Overdue Alert -->
+{% if tasks_overdue %}
+<div style="background:rgba(255,77,109,0.08);border:1px solid rgba(255,77,109,0.25);border-radius:var(--radius);padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:12px;">
+  <span style="font-size:1.3rem;">⚠️</span>
+  <div>
+    <div style="font-weight:600;color:var(--danger);">{{ tasks_overdue.count }} overdue task{{ tasks_overdue.count|pluralize }}</div>
+    <div style="font-size:0.8rem;color:var(--text-muted);">Please attend to them as soon as possible</div>
+  </div>
+  <a href="{% url 'tasks_list' %}?status=pending" class="btn btn-danger btn-sm" style="margin-left:auto;">View All</a>
+</div>
+{% endif %}
+
+<div class="grid-3">
+  <div>
+    <!-- Today's Tasks -->
+    <div class="card mb-4">
+      <div class="section-header">
+        <div class="section-title">📋 Today's Tasks</div>
+        <a href="{% url 'task_create' %}" class="btn btn-secondary btn-sm">+ Add</a>
+      </div>
+      {% if tasks_today %}
+        {% for task in tasks_today %}
+        <div class="task-item">
+          <a href="{% url 'task_toggle' task.pk %}" style="text-decoration:none;">
+            <div class="task-check {% if task.status == 'completed' %}checked{% endif %}">
+              {% if task.status == 'completed' %}✓{% endif %}
+            </div>
+          </a>
+          <div style="flex:1;">
+            <div class="task-title {% if task.status == 'completed' %}done{% endif %}">{{ task.title }}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">{{ task.subject.name|default:"No subject" }}</div>
+          </div>
+          <span class="badge badge-{{ task.priority }}">{{ task.priority }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state" style="padding:30px;">
+          <div class="icon">🎉</div>
+          <p>No tasks for today!</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Upcoming Sessions -->
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">📅 Upcoming Sessions</div>
+        <a href="{% url 'session_create' %}" class="btn btn-secondary btn-sm">+ Schedule</a>
+      </div>
+      {% if upcoming_sessions %}
+        {% for session in upcoming_sessions %}
+        <div class="session-item">
+          <div class="session-time">{{ session.date }}<br>{{ session.start_time|time:"g:i A" }}</div>
+          <div class="session-dot" style="background:{{ session.subject.color|default:'var(--accent)' }};"></div>
+          <div>
+            <div style="font-size:0.875rem;font-weight:600;">{{ session.title }}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">{{ session.subject.name|default:"General" }} · {{ session.duration_hours }}h</div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state" style="padding:30px;"><p>No upcoming sessions</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <!-- Subjects -->
+    <div class="card mb-4">
+      <div class="section-header">
+        <div class="section-title">📚 Subjects</div>
+        <a href="{% url 'subjects_list' %}" style="font-size:0.8rem;color:var(--accent);text-decoration:none;">View all →</a>
+      </div>
+      {% for subject in subjects %}
+      <div style="margin-bottom:12px;">
+        <div class="flex-between mb-1">
+          <span style="font-size:0.875rem;font-weight:600;">{{ subject.icon }} {{ subject.name }}</span>
+          <span style="font-size:0.75rem;color:var(--text-muted);">{{ subject.progress_percent }}%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:{{ subject.progress_percent }}%;background:{{ subject.color }};"></div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-state" style="padding:20px;"><p>No subjects yet</p></div>
+      {% endfor %}
+    </div>
+
+    <!-- Goals -->
+    <div class="card mb-4">
+      <div class="section-header">
+        <div class="section-title">🎯 Active Goals</div>
+        <a href="{% url 'goals_list' %}" style="font-size:0.8rem;color:var(--accent);text-decoration:none;">View all →</a>
+      </div>
+      {% for goal in active_goals %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+        <div style="font-size:0.875rem;font-weight:600;">{{ goal.title }}</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);">{{ goal.target_hours }}h · {{ goal.get_period_display }}{% if goal.deadline %} · Due {{ goal.deadline }}{% endif %}</div>
+      </div>
+      {% empty %}
+      <div class="empty-state" style="padding:20px;"><p>No active goals</p></div>
+      {% endfor %}
+    </div>
+
+    <!-- Pinned Notes -->
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">📌 Pinned Notes</div>
+        <a href="{% url 'notes_list' %}" style="font-size:0.8rem;color:var(--accent);text-decoration:none;">View all →</a>
+      </div>
+      {% for note in pinned_notes %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+        <div style="font-size:0.875rem;font-weight:600;">{{ note.title }}</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);">{{ note.content|truncatechars:60 }}</div>
+      </div>
+      {% empty %}
+      <div class="empty-state" style="padding:20px;"><p>No pinned notes</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

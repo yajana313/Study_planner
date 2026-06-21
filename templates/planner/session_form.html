@@ -1,0 +1,58 @@
+{% extends 'planner/base.html' %}
+{% block title %}{{ action }} Session{% endblock %}
+{% block page_title %}{{ action }} Study Session{% endblock %}
+{% block content %}
+<div style="max-width:580px;">
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Session Title</label>
+        <input type="text" name="title" class="form-control" value="{{ form.title.value|default:'' }}" placeholder="e.g. Chapter 5 Review" required>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <select name="subject" class="form-control">
+            <option value="">General</option>
+            {% for subject in form.subject.field.queryset %}
+            <option value="{{ subject.pk }}" {% if form.subject.value == subject.pk|stringformat:"s" %}selected{% endif %}>{{ subject.icon }} {{ subject.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Related Task</label>
+          <select name="task" class="form-control">
+            <option value="">None</option>
+            {% for task in form.task.field.queryset %}
+            <option value="{{ task.pk }}" {% if form.task.value == task.pk|stringformat:"s" %}selected{% endif %}>{{ task.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" name="date" class="form-control" value="{{ form.date.value|default:'' }}" required>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Start Time</label>
+          <input type="time" name="start_time" class="form-control" value="{{ form.start_time.value|default:'' }}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Time</label>
+          <input type="time" name="end_time" class="form-control" value="{{ form.end_time.value|default:'' }}" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" placeholder="What will you cover?">{{ form.notes.value|default:'' }}</textarea>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Save Session</button>
+        <a href="{% url 'sessions_list' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

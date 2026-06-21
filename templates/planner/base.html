@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}StudyFlow{% endblock %} — StudyFlow</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=light2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+    {% block extra_css %}{% endblock %}
+  </style>
+</head>
+<body>
+  {% if user.is_authenticated %}
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h1>📖 StudyFlow</h1>
+      <span>Smart Study Planner</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-label">Overview</div>
+        <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <span class="icon">🏠</span> Dashboard
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Study</div>
+        <a href="{% url 'subjects_list' %}" class="nav-link {% if 'subject' in request.resolver_match.url_name %}active{% endif %}">
+          <span class="icon">📚</span> Subjects
+        </a>
+        <a href="{% url 'tasks_list' %}" class="nav-link {% if 'task' in request.resolver_match.url_name %}active{% endif %}">
+          <span class="icon">✅</span> Tasks
+        </a>
+        <a href="{% url 'sessions_list' %}" class="nav-link {% if 'session' in request.resolver_match.url_name %}active{% endif %}">
+          <span class="icon">⏱️</span> Study Sessions
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Plan</div>
+        <a href="{% url 'goals_list' %}" class="nav-link {% if 'goal' in request.resolver_match.url_name %}active{% endif %}">
+          <span class="icon">🎯</span> Goals
+        </a>
+        <a href="{% url 'notes_list' %}" class="nav-link {% if 'note' in request.resolver_match.url_name %}active{% endif %}">
+          <span class="icon">📝</span> Notes
+        </a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar" style="background: {% if user.profile.avatar_color %}{{ user.profile.avatar_color }}{% else %}#6366f1{% endif %};">
+          {{ user.first_name.0|upper }}{{ user.last_name.0|upper }}
+        </div>
+        <div class="user-info">
+          <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+          <div class="user-role">Student</div>
+        </div>
+        <a href="{% url 'profile' %}" style="color: var(--text-muted); text-decoration: none; font-size: 1rem;">⚙️</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Overlay -->
+  <div id="overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;" onclick="closeSidebar()"></div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="flex-center gap-3">
+        <button class="hamburger" onclick="toggleSidebar()" style="background:none;border:none;cursor:pointer;">
+          <span style="display:block;width:22px;height:2px;background:var(--text);border-radius:2px;margin:5px 0;"></span>
+          <span style="display:block;width:22px;height:2px;background:var(--text);border-radius:2px;margin:5px 0;"></span>
+          <span style="display:block;width:22px;height:2px;background:var(--text);border-radius:2px;margin:5px 0;"></span>
+        </button>
+        <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+      </div>
+      <div class="topbar-actions">
+        {% block topbar_actions %}{% endblock %}
+        <a href="{% url 'logout' %}" class="btn btn-secondary btn-sm">Logout</a>
+      </div>
+    </header>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages" id="messages">
+      {% for message in messages %}
+      <div class="message message-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+        {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% else %}ℹ️{% endif %}
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="page-content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+  {% else %}
+  {% block auth_content %}{% endblock %}
+  {% endif %}
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').style.display =
+        document.getElementById('sidebar').classList.contains('open') ? 'block' : 'none';
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').style.display = 'none';
+    }
+    // Auto-dismiss messages
+    setTimeout(() => {
+      const msgs = document.getElementById('messages');
+      if (msgs) msgs.style.transition = 'opacity 0.5s', msgs.style.opacity = '0', setTimeout(() => msgs.remove(), 500);
+    }, 3500);
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

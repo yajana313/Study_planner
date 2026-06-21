@@ -1,0 +1,21 @@
+{% extends 'planner/base.html' %}
+{% block title %}Delete {{ type }}{% endblock %}
+{% block page_title %}Confirm Delete{% endblock %}
+{% block content %}
+<div style="max-width:480px;">
+  <div class="card" style="border-color:rgba(255,77,109,0.3);">
+    <div style="text-align:center;padding:20px 0;">
+      <div style="font-size:3rem;margin-bottom:16px;">⚠️</div>
+      <h2 style="font-family:'Syne',sans-serif;margin-bottom:8px;">Delete {{ type }}?</h2>
+      <p style="color:var(--text-muted);">Are you sure you want to delete <strong style="color:var(--text);">{{ object }}</strong>? This action cannot be undone.</p>
+    </div>
+    <div class="flex gap-3 mt-4" style="justify-content:center;">
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+      </form>
+      <a href="javascript:history.back()" class="btn btn-secondary">Cancel</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

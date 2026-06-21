@@ -1,0 +1,53 @@
+{% extends 'planner/base.html' %}
+{% block title %}{{ action }} Goal{% endblock %}
+{% block page_title %}{{ action }} Goal{% endblock %}
+{% block content %}
+<div style="max-width:560px;">
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Goal Title</label>
+        <input type="text" name="title" class="form-control" value="{{ form.title.value|default:'' }}" placeholder="e.g. Complete Calculus Chapter" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control" placeholder="Why is this goal important?">{{ form.description.value|default:'' }}</textarea>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Target Hours</label>
+          <input type="number" name="target_hours" class="form-control" value="{{ form.target_hours.value|default:'10' }}" step="0.5" min="0.5" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Period</label>
+          <select name="period" class="form-control">
+            {% for val, label in form.period.field.choices %}
+            <option value="{{ val }}" {% if form.period.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Subject (Optional)</label>
+          <select name="subject" class="form-control">
+            <option value="">All Subjects</option>
+            {% for subject in form.subject.field.queryset %}
+            <option value="{{ subject.pk }}" {% if form.subject.value == subject.pk|stringformat:"s" %}selected{% endif %}>{{ subject.icon }} {{ subject.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deadline</label>
+          <input type="date" name="deadline" class="form-control" value="{{ form.deadline.value|default:'' }}">
+        </div>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Save Goal</button>
+        <a href="{% url 'goals_list' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
